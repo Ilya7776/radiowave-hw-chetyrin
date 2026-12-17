@@ -2,3 +2,4 @@ numpy
 scipy
 matplotlib
 pytest
+itur  # климатические карты P.837/P.839 для ДЗ-6 (используется версия 0.4.0)

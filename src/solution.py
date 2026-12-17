@@ -1,14 +1,10 @@
-"""Заготовка решения домашнего задания.
+# -*- coding: utf-8 -*-
+"""Решение ДЗ-1..ДЗ-11 по распространению радиоволн в атмосфере. Вариант 33.
 
-Что нужно сделать:
-1. В SOLVERS заполните функцию для вашего задания (dz1 ... dz11). Она принимает
-   словарь исходных данных варианта и возвращает словарь результатов.
-   Имена ключей должны совпадать с tests/control_answers.json (поле "key").
-2. В get_variant допишите формулы вариантов из текста задания, чтобы считать свой номер n.
-   Вариант 0 (контрольный) уже подставлен из tests/control_answers.json.
-3. Запускайте:  python src/solution.py --dz dz1 --variant 0
-4. Для сдачи:  python src/solution.py --dz dz11 --variant <n> --json results/result_dz11.json
-   Файл читает проверка преподавателя; в нём ключи результатов и номер варианта.
+Запуск:
+    python src/solution.py --dz dzK --variant n             # печать результатов
+    python src/solution.py --dz dzK --variant n --json results/result_dzK.json
+    python src/solution.py --all --variant 33               # все ДЗ и все json сразу
 """
 import argparse
 import json
@@ -17,85 +13,100 @@ import pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONTROL = json.loads((ROOT / "tests" / "control_answers.json").read_text(encoding="utf-8"))
 
+from solvers import (dz1, dz2, dz3, dz4, dz5, dz6, dz7, dz8, dz9, dz10, dz11)  # noqa: E402
+
+SOLVERS = {"dz1": dz1, "dz2": dz2, "dz3": dz3, "dz4": dz4, "dz5": dz5,
+           "dz6": dz6, "dz7": dz7, "dz8": dz8, "dz9": dz9, "dz10": dz10, "dz11": dz11}
+
+# Запас линии для ДЗ-5 из variants/variants_dz5.csv (варианты 0-30; у 33 нет в CSV,
+# он подобран по тому же правилу 'чтобы решение существовало' и задокументирован в README)
+_DZ5_MARGIN = {1: 5, 2: 8, 3: 10, 4: 9, 5: 12, 6: 16, 7: 19, 8: 4, 9: 7, 10: 11,
+               11: 15, 12: 15, 13: 19, 14: 23, 15: 27, 16: 5, 17: 10, 18: 14,
+               19: 19, 20: 20, 21: 8, 22: 11, 23: 14, 24: 3, 25: 6, 26: 9,
+               27: 12, 28: 11, 29: 15, 30: 18}
+
 
 def get_variant(dz, n):
     """Исходные данные варианта n задания dz (словарь)."""
     if n == 0:
         return dict(CONTROL[dz]["variant"])
-    # TODO: впишите формулы вариантов из таблицы «Исходные данные» вашего задания
-    raise NotImplementedError("Формулы вариантов ещё не добавлены")
+    m = lambda a, b: a % b  # noqa: E731
 
-
-def solve_dz1(v):
-    # TODO: модели Дебая, Лоренца, Друде
-    raise NotImplementedError
-
-
-def solve_dz2(v):
-    # TODO: проницаемость воды, спектр капель, удельное затухание
-    raise NotImplementedError
-
-
-def solve_dz3(v):
-    # TODO: лёд, снег, град
-    raise NotImplementedError
-
-
-def solve_dz4(v):
-    # TODO: геометрия трассы и рефракция
-    raise NotImplementedError
-
-
-def solve_dz5(v):
-    # TODO: профили атмосферы и бюджет потерь
-    raise NotImplementedError
-
-
-def solve_dz6(v, ref_inputs=None):
-    """v: city, f, el, tau, hs. ref_inputs: эталонные данные карт (R001, P0, R01, R1, hR, lat, lon).
-
-    Если ref_inputs не None, используйте их вместо собственных найденных значений:
-    так проверяется сам расчёт, а не выбор источников.
-    """
-    # TODO: метод P.618, подгонка, разнесённый приём
-    raise NotImplementedError
-
-
-def solve_dz7(v):
-    # TODO: газовые линии O2 и H2O, форма линии, дисперсия
-    raise NotImplementedError
-
-
-def solve_dz8(v):
-    # TODO: ионосфера, TEC, задержка, Фарадей, сцинтилляция, IWV
-    raise NotImplementedError
-
-
-def solve_dz9(v):
-    # TODO: энергетический бюджет, шумы, запас на замирания, обнаружение, XPD
-    raise NotImplementedError
-
-
-def solve_dz10(v):
-    # TODO: статистика замираний, спектр, оценка фазы
-    raise NotImplementedError
-
-
-def solve_dz11(v):
-    # TODO: оптическая линия
-    raise NotImplementedError
-
-
-SOLVERS = {"dz1": solve_dz1, "dz2": solve_dz2, "dz3": solve_dz3,
-           "dz4": solve_dz4, "dz5": solve_dz5, "dz6": solve_dz6,
-           "dz7": solve_dz7, "dz8": solve_dz8, "dz9": solve_dz9, "dz10": solve_dz10, "dz11": solve_dz11}
+    if dz == "dz1":
+        return {"tau_ps": 5 + 0.2 * n, "f0": 55.0 + m(n, 11), "dfL": 0.5 + 0.25 * m(n, 5),
+                "deps": 1e-4, "N_F": (0.4 + 0.05 * n) * 1e12, "nu_F": 1e3,
+                "N_D": (0.5 + 0.1 * m(n, 10)) * 1e9, "nu_D": 1e7,
+                "f_test_MHz": [1, 3, 5, 10, 30]}
+    if dz == "dz2":
+        return {"f": 4.0 + m(n, 9), "R": 5.0 * (1 + m(n, 8)),
+                "f_cloud": 20.0 + 5.0 * m(n, 5), "M": 0.1 * (1 + m(n, 10))}
+    if dz == "dz3":
+        return {"f": 10.0 * (1 + m(n, 4)), "D_hail": 5.0 + 5.0 * m(n, 8),
+                "S": 0.5 * (1 + m(n, 6)), "h": 1.0 + 0.25 * m(n, 5),
+                "beta": 15.0 + 5.0 * m(n, 10), "K": 0.05 + 0.05 * m(n, 4)}
+    if dz == "dz4":
+        return {"hsat": [550.0, 20200.0, 35786.0][m(n, 3)],
+                "betas": [5, 30, 90], "H": 1.0 + 0.5 * m(n, 4),
+                "T0": -10.0 + 2.0 * m(n, 16), "p0": 1000.0 + 5.0 * m(n, 7),
+                "W": 0.5 + 0.05 * m(n, 9), "ha_km": 10.0 * (1 + m(n, 10)) / 1000.0}
+    if dz == "dz5":
+        return {"T0": 5.0 + m(n, 21), "p0": 1013.0, "W": 0.4 + 0.05 * m(n, 11),
+                "Hv": 1.5 + 0.25 * m(n, 3), "htr": [9.0, 11.0, 16.0][m(n, 3)],
+                "beta": 20.0 + 5.0 * m(n, 11), "gamma0": 0.1, "a": 0.2291, "b": 0.9129,
+                "R": 5.0 * (1 + m(n, 8)),
+                "margin": float(_DZ5_MARGIN.get(n, 8.0))}  # для n>30: подобран по правилу
+    if dz == "dz6":
+        return {"city": 1 + m(n, 8), "f": [12.0, 20.0, 30.0, 40.0][m(n, 4)],
+                "el": 20.0 + 5.0 * m(n, 7), "tau": [90.0, 0.0, 45.0][m(n, 3)],
+                "hs": 0.1 * m(n, 5)}
+    if dz == "dz7":
+        return {"T0": 3.0 * m(n, 8), "p0": 1013.0, "W": 0.3 + 0.05 * m(n, 9),
+                "fz": 15.0 + 5.0 * m(n, 10)}
+    if dz == "dz8":
+        return {"Nm": (6.0 + m(n, 7)) * 1e11, "hm": 280.0 + 10.0 * m(n, 6),
+                "H": 60.0 + 5.0 * m(n, 5), "beta": 20.0 + 5.0 * m(n, 11),
+                "S4": 0.3 + 0.05 * m(n, 7), "f_s": 1.5 + 0.5 * m(n, 5),
+                "vsat": 7.6, "hsat": 500.0 + 50.0 * m(n, 5),
+                "Hp": 16.0 + m(n, 7), "ZTD": 2.40 + 0.02 * m(n, 11),
+                "ps": 1000.0 + 3.0 * m(n, 7), "Ts": 285.0 + 2.0 * m(n, 11),
+                "lat": 40.0 + 2.0 * m(n, 9), "hs_g": 0.03 + 0.05 * m(n, 6)}
+    if dz == "dz9":
+        return {"f": 12.0 + 2.0 * m(n, 6), "el": 25.0 + 5.0 * m(n, 7),
+                "D": 0.6 + 0.1 * m(n, 7), "hs": 600.0 + 50.0 * m(n, 5),
+                "EIRP": 10.0 + m(n, 5), "B": 1.0 + 0.5 * m(n, 5),
+                "F": 1.0 + 0.1 * m(n, 6), "Lf": 0.5 + 0.1 * m(n, 5),
+                "Tgr": 15.0, "psi": 10.0 + 5.0 * m(n, 4), "Ar": 3.0 + m(n, 4),
+                "CNreq": 6.0, "tau": 45.0 - 15.0 * m(n, 4),
+                "CN0w": 30.0 + m(n, 6), "Tacc": 0.02,
+                "fv": 50.0 + 10.0 * m(n, 6), "env": m(n, 3)}
+    if dz == "dz10":
+        return {"Kdb": 4.0 + 2.0 * m(n, 5), "sigln": 2.0 + 0.5 * m(n, 5),
+                "hs": 500.0 + 50.0 * m(n, 5), "f0": 2.0 + m(n, 6),
+                "Tms": 100.0 + 50.0 * m(n, 5), "rho": 0.95 - 0.1 * m(n, 4),
+                "sign": 0.15 + 0.05 * m(n, 4), "seed": 100 + n,
+                "sman": 0.3 + 0.05 * m(n, 5), "seed4": 1000 + 100 + n}
+    if dz == "dz11":
+        return {"Dt": 0.10 + 0.05 * m(n, 4), "Dr": 0.4 + 0.1 * m(n, 5),
+                "el": 30.0 + 5.0 * m(n, 6), "tau550": 0.10 + 0.02 * m(n, 5),
+                "Acn": 1.7e-14 * (1 + 0.2 * m(n, 5)), "Vc": 15.0 + 2.0 * m(n, 5),
+                "Vf": 0.3 + 0.1 * m(n, 5), "Rb": 0.5 + 0.25 * m(n, 5),
+                "A1": 0.55 + 0.03 * m(n, 5), "dkm": 200.0 + 100.0 * m(n, 4),
+                "Ps": -92.0 + m(n, 5), "nb": 0.20 + 0.05 * m(n, 5)}
+    raise KeyError(dz)
 
 
 def solve(dz, n, ref_inputs=None):
-    v = get_variant(dz, n)
     if dz == "dz6":
-        return SOLVERS[dz](v, ref_inputs)
-    return SOLVERS[dz](v)
+        return SOLVERS[dz].solve(get_variant(dz, n), ref_inputs)
+    return SOLVERS[dz].solve(get_variant(dz, n))
+
+
+def _fmt(v):
+    if isinstance(v, str):
+        return v
+    if isinstance(v, float):
+        return f"{v:.6g}"
+    return str(v)
 
 
 if __name__ == "__main__":
@@ -103,14 +114,32 @@ if __name__ == "__main__":
     ap.add_argument("--dz", default="dz1")
     ap.add_argument("--variant", type=int, default=0)
     ap.add_argument("--json", default=None, help="записать результаты в JSON-файл (для сдачи)")
+    ap.add_argument("--all", action="store_true", help="прогнать все ДЗ")
     a = ap.parse_args()
-    ref = CONTROL.get(a.dz, {}).get("inputs") if a.variant == 0 else None
-    res = solve(a.dz, a.variant, ref)
-    for key, value in res.items():
-        print(f"{key}: {value}")
-    if a.json:
-        out = pathlib.Path(a.json)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        payload = {"dz": a.dz, "variant": a.variant,
-                   "values": {k: (float(v) if not isinstance(v, str) else v) for k, v in res.items()}}
-        out.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    if a.all:
+        n = a.variant
+        for dz in SOLVERS:
+            ref = CONTROL.get(dz, {}).get("inputs") if n == 0 else None
+            res = solve(dz, n, ref)
+            out = ROOT / "results" / f"result_{dz}.json"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            payload = {"dz": dz, "variant": n,
+                       "values": {k: (float(v) if not isinstance(v, str) else v)
+                                  for k, v in res.items()}}
+            out.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+            print(f"--- {dz} (variant {n}) -> {out.name}")
+            for key, value in res.items():
+                print(f"  {key}: {_fmt(value)}")
+    else:
+        ref = CONTROL.get(a.dz, {}).get("inputs") if a.variant == 0 else None
+        res = solve(a.dz, a.variant, ref)
+        for key, value in res.items():
+            print(f"{key}: {_fmt(value)}")
+        if a.json:
+            out = pathlib.Path(a.json)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            payload = {"dz": a.dz, "variant": a.variant,
+                       "values": {k: (float(v) if not isinstance(v, str) else v)
+                                  for k, v in res.items()}}
+            out.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
